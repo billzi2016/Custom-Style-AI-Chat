@@ -1,0 +1,4 @@
+django>=6.0
+django-ninja>=1.0
+httpx>=0.27      # 流式 HTTP 调 Ollama
+tiktoken>=0.11   # token 计数（cl100k_base 近似 gpt-oss 词表）

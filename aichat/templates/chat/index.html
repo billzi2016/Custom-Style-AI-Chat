@@ -1,0 +1,111 @@
+{% extends "chat/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="app">
+
+  <!-- ── 顶栏 ────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-brand">Style Chat</div>
+    <div class="topbar-right">
+      <!-- Ollama 连接状态指示器 -->
+      <span id="health-dot" class="health-dot" title="检查中…"></span>
+      <!-- 深色/浅色主题切换 -->
+      <button id="theme-btn" class="icon-btn" title="切换主题">○</button>
+    </div>
+  </header>
+
+  <!-- ── 主体：左栏 + 右侧聊天区 ─────────────────────────── -->
+  <div class="main">
+
+    <!-- 左侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <button id="new-chat-btn" class="new-chat-btn">+ 新对话</button>
+        <div class="search-wrapper">
+          <input type="text" id="search-input" class="search-input" placeholder="搜索对话…">
+        </div>
+      </div>
+      <!-- 对话列表（由 JS 动态填充）-->
+      <div id="conv-list" class="conv-list"></div>
+    </aside>
+
+    <!-- 右侧聊天区 -->
+    <div class="chat-area">
+
+      <!-- 空状态：未选中任何对话 -->
+      <div id="empty-state" class="empty-state">
+        <p class="empty-hint">选择一个对话，或点击「+ 新对话」开始</p>
+      </div>
+
+      <!-- 对话头（选中对话后显示）-->
+      <div id="chat-header" class="chat-header hidden">
+        <span id="header-badge" class="style-badge"></span>
+        <span id="header-title" class="header-title" contenteditable="false"></span>
+        <div class="header-actions">
+          <button id="export-btn" class="icon-btn" title="导出对话">↓</button>
+        </div>
+      </div>
+
+      <!-- 消息列表 -->
+      <div id="messages-wrap" class="messages-wrap hidden">
+        <div id="messages-list" class="messages-list"></div>
+        <!-- 滚到底部按钮（未在底部时出现）-->
+        <button id="scroll-btn" class="scroll-btn hidden">↓</button>
+      </div>
+
+      <!-- 底部输入区 -->
+      <div id="input-area" class="input-area hidden">
+        <!-- 快捷追问建议（AI 回复后出现）-->
+        <div id="suggestions" class="suggestions hidden"></div>
+        <div class="input-row">
+          <textarea
+            id="msg-input"
+            class="msg-input"
+            placeholder="输入消息… (Enter 发送，Shift+Enter 换行)"
+            rows="1"
+          ></textarea>
+          <!-- 发送中变成「停止」按钮 -->
+          <button id="send-btn" class="send-btn">发送</button>
+        </div>
+      </div>
+
+    </div><!-- /chat-area -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+
+<!-- ── 新建对话 Modal ─────────────────────────────────────── -->
+<div id="new-chat-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">选择 AI 风格</h2>
+      <button id="modal-close" class="icon-btn">✕</button>
+    </div>
+    <!-- 风格卡片网格（由 JS 填充）-->
+    <div id="style-grid" class="style-grid">
+      {% for s in styles %}
+      <button
+        class="style-card"
+        data-id="{{ s.id }}"
+        data-name="{{ s.name }}"
+        data-color="{{ s.color }}"
+        style="--card-color: {{ s.color }}"
+      >
+        <span class="style-dot" style="background:{{ s.color }}"></span>
+        <span class="style-card-name">{{ s.name }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="modal-footer">
+      <button id="modal-cancel" class="btn-secondary">取消</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+{% load static %}
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}
